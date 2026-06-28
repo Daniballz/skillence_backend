@@ -94,7 +94,8 @@ class AuthService:
                 return user
 
         raise HTTPException(
-            status_code=HTTP_401_UNAUTHORIZED, detail="Authorization failed"
+            status_code=HTTP_401_UNAUTHORIZED,
+            detail="You have no account with us. Try creating one.",
         )
 
     async def validate_refresh_token(self, refresh_token: str):

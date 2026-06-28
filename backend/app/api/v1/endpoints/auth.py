@@ -8,7 +8,7 @@ from starlette.status import (
     HTTP_401_UNAUTHORIZED,
 )
 
-from app.api.v1.dependencies import session_deps
+from app.api.v1.dependencies import current_user, session_deps
 from app.core.config import settings
 from app.core.rate_limit import limiter
 from app.core.security import (
@@ -191,7 +191,7 @@ async def refresh(
 async def logout(
     response: Response,
     request: Request,
-    current_user: Annotated[UserJWT, Depends(get_current_user)],
+    current_user: current_user,
     db: session_deps,
 ):
     refresh_token = request.cookies.get("refreshToken")

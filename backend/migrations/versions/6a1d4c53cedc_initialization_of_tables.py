@@ -1,8 +1,8 @@
 """initialization of tables
 
-Revision ID: 327d01ecd849
+Revision ID: 6a1d4c53cedc
 Revises: 
-Create Date: 2026-06-22 17:45:18.567191
+Create Date: 2026-06-26 05:01:59.831374
 
 """
 from typing import Sequence, Union
@@ -13,7 +13,7 @@ import sqlalchemy as sa
 import sqlmodel
 
 # revision identifiers, used by Alembic.
-revision: str = '327d01ecd849'
+revision: str = '6a1d4c53cedc'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -33,7 +33,7 @@ def upgrade() -> None:
     )
     op.create_table('cohorts',
     sa.Column('id', sa.Uuid(), nullable=False),
-    sa.Column('name', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
+    sa.Column('name', sa.Enum('html', 'python', 'css', 'javascript', name='supportedcohorts'), nullable=False),
     sa.Column('description', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
     sa.Column('tutor_id', sa.Uuid(), nullable=False),
     sa.ForeignKeyConstraint(['tutor_id'], ['users.id'], ),

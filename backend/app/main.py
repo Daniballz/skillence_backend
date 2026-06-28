@@ -22,7 +22,7 @@ async def lifespan(app: FastAPI):
     await async_engine.dispose()
 
 
-app = FastAPIOffline(lifespan=lifespan)
+app = FastAPIOffline(lifespan=lifespan, title="Skillence")
 
 # simple rate limiting
 app.state.limiter = limiter

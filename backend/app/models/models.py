@@ -24,6 +24,13 @@ class GradesStatus(str, Enum):
     failed = "failed"
 
 
+class SupportedCohorts(str, Enum):
+    html = "HTML"
+    python = "Python"
+    css = "CSS"
+    javascript = "JavaScript"
+
+
 class RefreshTokens(SQLModel, table=True):
     id: UUID | None = Field(default_factory=uuid7, primary_key=True)
     user_id: UUID = Field(foreign_key="users.id", nullable=False)
@@ -82,9 +89,9 @@ class Curriculum(SQLModel, table=True):
 
 class Cohorts(SQLModel, table=True):
     id: UUID | None = Field(default_factory=uuid7, primary_key=True)
-    name: str
-    description: str
-    tutor_id: UUID = Field(foreign_key="users.id")
+    name: SupportedCohorts
+    description: str = Field(max_length=255)
+    tutor_id: UUID = Field(foreign_key="users.id", unique=True)
     curriculum: list["Curriculum"] | None = Relationship(back_populates="cohort")
     tutor: Users = Relationship(back_populates="tutor_cohort")
     students: list["Users"] | None = Relationship(
