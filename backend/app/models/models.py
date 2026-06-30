@@ -48,6 +48,9 @@ class RefreshTokens(SQLModel, table=True):
 class CohortEnrollment(SQLModel, table=True):
     cohort_id: UUID = Field(foreign_key="cohorts.id", primary_key=True)
     student_id: UUID = Field(foreign_key="users.id", primary_key=True)
+    enrolled_at: datetime = Field(
+        sa_column=Column(DateTime(timezone=True), nullable=False)
+    )
 
 
 class Users(SQLModel, table=True):
@@ -89,7 +92,7 @@ class Curriculum(SQLModel, table=True):
 
 class Cohorts(SQLModel, table=True):
     id: UUID | None = Field(default_factory=uuid7, primary_key=True)
-    name: SupportedCohorts
+    name: SupportedCohorts = Field(unique=True)
     description: str = Field(max_length=255)
     tutor_id: UUID = Field(foreign_key="users.id", unique=True)
     curriculum: list["Curriculum"] | None = Relationship(back_populates="cohort")

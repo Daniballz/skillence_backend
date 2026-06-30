@@ -31,3 +31,7 @@ class CohortCreate(BaseModel):
 class CohortUpdate(BaseModel):
     name: SupportedCohorts | None
     description: str | None = Field(max_length=255)
+
+
+class CohortEnroll(BaseModel):
+    name: SupportedCohorts

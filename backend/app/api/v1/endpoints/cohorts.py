@@ -1,13 +1,16 @@
-from typing import Annotated
-
-from fastapi import APIRouter, Depends, HTTPException, Request
-from starlette.status import HTTP_400_BAD_REQUEST, HTTP_403_FORBIDDEN
+from fastapi import APIRouter, HTTPException, Request
+from loguru import logger
+from sqlalchemy.exc import IntegrityError
+from starlette.status import (
+    HTTP_400_BAD_REQUEST,
+    HTTP_403_FORBIDDEN,
+    HTTP_503_SERVICE_UNAVAILABLE,
+)
 
 from app.api.v1.dependencies import current_user, session_deps
 from app.core.rate_limit import limiter
 from app.models.models import UserRole
-from app.schema.schema import CohortCreate, CohortUpdate, UserJWT
-from app.services.authentication import get_current_user
+from app.schema.schema import CohortCreate, CohortEnroll, CohortUpdate
 from app.services.cohort_management import CohortService
 
 cohort_router = APIRouter(prefix="/cohorts", tags=["Cohorts"])
@@ -34,15 +37,35 @@ async def create_cohort(
         return {"success": True, "message": "Cohort created successfully"}
 
 
-# show available cohorts to the user
-@cohort_router.get("/available")
-@limiter.limit("5/minute")
-async def get_available_cohorts(
-    request: Request,
-    db: session_deps,
-    user_jwt: current_user,
+# enroll into a cohort
+@cohort_router.post("/enroll")
+@limiter.limit("20/minute")
+async def enroll_cohort(
+    request: Request, db: session_deps, user_jwt: current_user, form_data: CohortEnroll
 ):
+    if user_jwt.role != UserRole.student:
+        raise HTTPException(
+            status_code=HTTP_403_FORBIDDEN,
+            detail="You do not have permission to this route",
+        )
+
     cohort_service = CohortService(db)
+
+    try:
+        await cohort_service.enroll_cohort(form_data, user_jwt.sub)
+        return {"success": True, "message": "Successfully enrolled into this cohort"}
+    except IntegrityError:
+        raise HTTPException(
+            status_code=HTTP_403_FORBIDDEN,
+            detail="You have enrolled into this course already",
+        )
+
+    except Exception as e:
+        logger.error(f"An error has occurred {e}")
+        raise HTTPException(
+            status_code=HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Unable to enroll into this cohort, try again later.",
+        )
 
 
 # read list of cohorts enrolled or teaching
@@ -59,7 +82,7 @@ async def read_cohort(
 
     return {
         "success": True,
-        "cohorts": cohorts if cohorts else "No cohorts available for this user",
+        "cohorts": cohorts,
     }
 
 

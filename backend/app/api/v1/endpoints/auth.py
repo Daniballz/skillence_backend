@@ -1,7 +1,6 @@
-from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, HTTPException, Request, Response
 from loguru import logger
 from starlette.status import (
     HTTP_400_BAD_REQUEST,
@@ -18,7 +17,7 @@ from app.core.security import (
 )
 from app.models.models import Users
 from app.schema.schema import UserCreate, UserJWT, UserLogin
-from app.services.authentication import AuthService, get_current_user
+from app.services.authentication import AuthService
 from app.utils.set_cookies import set_cookies
 
 auth_router = APIRouter(prefix="/auth", tags=["Authentication"])
