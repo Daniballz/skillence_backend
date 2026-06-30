@@ -1,16 +1,14 @@
 from fastapi import APIRouter, HTTPException, Request
-from loguru import logger
 from sqlalchemy.exc import IntegrityError
 from starlette.status import (
     HTTP_400_BAD_REQUEST,
     HTTP_403_FORBIDDEN,
-    HTTP_503_SERVICE_UNAVAILABLE,
 )
 
 from app.api.v1.dependencies import current_user, session_deps
 from app.core.rate_limit import limiter
-from app.models.models import UserRole
-from app.schema.schema import CohortCreate, CohortEnroll, CohortUpdate
+from app.models.models import SupportedCohorts, UserRole
+from app.schema.schema import CohortCreate, CohortUpdate
 from app.services.cohort_management import CohortService
 
 cohort_router = APIRouter(prefix="/cohorts", tags=["Cohorts"])
@@ -41,7 +39,7 @@ async def create_cohort(
 @cohort_router.post("/enroll")
 @limiter.limit("20/minute")
 async def enroll_cohort(
-    request: Request, db: session_deps, user_jwt: current_user, form_data: CohortEnroll
+    request: Request, db: session_deps, user_jwt: current_user, cohort: SupportedCohorts
 ):
     if user_jwt.role != UserRole.student:
         raise HTTPException(
@@ -52,19 +50,12 @@ async def enroll_cohort(
     cohort_service = CohortService(db)
 
     try:
-        await cohort_service.enroll_cohort(form_data, user_jwt.sub)
+        await cohort_service.enroll_cohort(cohort, user_jwt.sub)
         return {"success": True, "message": "Successfully enrolled into this cohort"}
     except IntegrityError:
         raise HTTPException(
             status_code=HTTP_403_FORBIDDEN,
             detail="You have enrolled into this course already",
-        )
-
-    except Exception as e:
-        logger.error(f"An error has occurred {e}")
-        raise HTTPException(
-            status_code=HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Unable to enroll into this cohort, try again later.",
         )
 
 

@@ -13,8 +13,14 @@ from starlette.status import (
     HTTP_501_NOT_IMPLEMENTED,
 )
 
-from app.models.models import CohortEnrollment, Cohorts, UserRole, Users
-from app.schema.schema import CohortCreate, CohortEnroll, CohortUpdate
+from app.models.models import (
+    CohortEnrollment,
+    Cohorts,
+    SupportedCohorts,
+    UserRole,
+    Users,
+)
+from app.schema.schema import CohortCreate, CohortUpdate
 
 
 class CohortService:
@@ -51,14 +57,12 @@ class CohortService:
                     detail="Failed to create cohort",
                 )
 
-    async def enroll_cohort(self, form_data: CohortEnroll, user_id: str):
-        cohort_id = await self.db.exec(
-            select(Cohorts.id).where(Cohorts.name == form_data.name)
-        )
+    async def enroll_cohort(self, cohort: SupportedCohorts, user_id: str):
+        cohort_id = await self.db.exec(select(Cohorts.id).where(Cohorts.name == cohort))
         cohort_id = cohort_id.first()
 
         if not cohort_id:
-            logger.error(f"Cohort id not found for the name {form_data.name}")
+            logger.error(f"Cohort id not found for the name {cohort}")
             raise HTTPException(
                 status_code=HTTP_404_NOT_FOUND, detail="Such cohort does not exist"
             )
@@ -177,8 +181,14 @@ class CohortService:
         update_data = form_data.model_dump(exclude_unset=True)
 
         cohort.sqlmodel_update(update_data)
-        self.db.add(cohort)
-        await self.db.commit()
+        try:
+            self.db.add(cohort)
+            await self.db.commit()
+        except IntegrityError:
+            raise HTTPException(
+                status_code=HTTP_403_FORBIDDEN,
+                detail="Cohort already exist. Pick another",
+            )
 
     async def delete_cohort(self, cohort_id: str):
         cohort = await self.db.exec(select(Cohorts).where(Cohorts.id == cohort_id))
