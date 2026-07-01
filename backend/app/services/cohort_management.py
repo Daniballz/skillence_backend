@@ -146,13 +146,19 @@ class CohortService:
                 "description": cohort.description,
                 "curriculum": list(
                     map(
-                        lambda c: {c.title, c.description, c.completion_status},
+                        lambda c: {
+                            "id": c.id,
+                            "title": c.title,
+                            "description": c.description,
+                            "completionStatus": c.completion_status,
+                            "createdAt": c.created_at,
+                        },
                         cohort.curriculum,
                     )
                 )
                 if cohort.curriculum
                 else [],
-                "students enrolled": len(cohort.students) if cohort.students else 0,
+                "studentsEnrolled": len(cohort.students) if cohort.students else 0,
             }
         elif user_role == UserRole.student:
             return {
@@ -160,7 +166,13 @@ class CohortService:
                 "description": cohort.description,
                 "curriculum": list(
                     map(
-                        lambda c: {c.title, c.description, c.completion_status},
+                        lambda c: {
+                            "id": c.id,
+                            "title": c.title,
+                            "description": c.description,
+                            "completionStatus": c.completion_status,
+                            "createdAt": c.created_at,
+                        },
                         cohort.curriculum,
                     )
                 )

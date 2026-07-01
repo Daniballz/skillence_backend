@@ -30,4 +30,16 @@ class CohortCreate(BaseModel):
 
 class CohortUpdate(BaseModel):
     name: SupportedCohorts | None
-    description: str | None = Field(max_length=255)
+    description: str | None = Field(max_length=400)
+
+
+# Curriculum
+class CurriculumCreate(BaseModel):
+    cohort_id: str
+    title: str
+    description: str = Field(max_length=400)
+
+
+class CurriculumUpdate(BaseModel):
+    title: str | None
+    description: str | None = Field(max_length=400)
