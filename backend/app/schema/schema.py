@@ -3,7 +3,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, EmailStr, Field
 
-from app.models.models import SupportedCohorts, UserRole
+from app.models.models import GradesStatus, SupportedCohorts, UserRole
 
 
 class UserCreate(BaseModel):
@@ -62,3 +62,11 @@ class SubmissionCreate(BaseModel):
     assignment_id: UUID
     title: str
     submission: str
+
+
+# Grade
+class GradeCreate(BaseModel):
+    submission_id: UUID
+    status: GradesStatus
+    score: int = Field(le=10, ge=0)
+    feedback: str | None

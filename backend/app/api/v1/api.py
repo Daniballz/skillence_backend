@@ -7,6 +7,7 @@ from app.api.v1.endpoints.assignments import assignment_router
 from app.api.v1.endpoints.auth import auth_router
 from app.api.v1.endpoints.cohorts import cohort_router
 from app.api.v1.endpoints.curriculum import curriculum_router
+from app.api.v1.endpoints.grades import grade_router
 from app.api.v1.endpoints.submissions import submission_router
 from app.core.rate_limit import limiter
 from app.models.models import Users
@@ -17,6 +18,7 @@ api_router.include_router(cohort_router)
 api_router.include_router(curriculum_router)
 api_router.include_router(assignment_router)
 api_router.include_router(submission_router)
+api_router.include_router(grade_router)
 
 
 @api_router.post("/me")
