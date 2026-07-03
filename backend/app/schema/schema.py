@@ -57,5 +57,8 @@ class AssignmentCreate(BaseModel):
     deadline: datetime
 
 
-class AssignmentRead(BaseModel):
-    pass
+# Submission
+class SubmissionCreate(BaseModel):
+    assignment_id: UUID
+    title: str
+    submission: str
