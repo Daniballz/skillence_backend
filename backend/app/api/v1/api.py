@@ -3,6 +3,7 @@ from sqlmodel import select
 from starlette.status import HTTP_401_UNAUTHORIZED
 
 from app.api.v1.dependencies import current_user, session_deps
+from app.api.v1.endpoints.assignments import assignment_router
 from app.api.v1.endpoints.auth import auth_router
 from app.api.v1.endpoints.cohorts import cohort_router
 from app.api.v1.endpoints.curriculum import curriculum_router
@@ -13,6 +14,7 @@ api_router = APIRouter(prefix="/api/v1")
 api_router.include_router(auth_router)
 api_router.include_router(cohort_router)
 api_router.include_router(curriculum_router)
+api_router.include_router(assignment_router)
 
 
 @api_router.post("/me")

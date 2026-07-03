@@ -1,3 +1,6 @@
+from datetime import datetime
+from uuid import UUID
+
 from pydantic import BaseModel, EmailStr, Field
 
 from app.models.models import SupportedCohorts, UserRole
@@ -35,7 +38,7 @@ class CohortUpdate(BaseModel):
 
 # Curriculum
 class CurriculumCreate(BaseModel):
-    cohort_id: str
+    cohort_id: UUID
     title: str
     description: str = Field(max_length=400)
 
@@ -43,3 +46,16 @@ class CurriculumCreate(BaseModel):
 class CurriculumUpdate(BaseModel):
     title: str | None
     description: str | None = Field(max_length=400)
+
+
+# Assignment
+class AssignmentCreate(BaseModel):
+    curriculum_id: UUID
+    cohort_id: UUID
+    title: str
+    description: str
+    deadline: datetime
+
+
+class AssignmentRead(BaseModel):
+    pass

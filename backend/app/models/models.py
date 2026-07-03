@@ -82,6 +82,13 @@ class Assignments(SQLModel, table=True):
         foreign_key="curriculum.id",
         ondelete="CASCADE",
     )
+    cohort_id: UUID = Field(
+        foreign_key="cohorts.id",
+        ondelete="CASCADE",
+    )
+    created_at: datetime = Field(
+        sa_column=Column(DateTime(timezone=True), nullable=False),
+    )
     deadline: datetime = Field(
         sa_column=Column(DateTime(timezone=True), nullable=False),
     )
@@ -140,15 +147,15 @@ class Submissions(SQLModel, table=True):
         foreign_key="users.id",
         ondelete="CASCADE",
     )
+    title: str
+    submission: str
+    submitted_at: datetime = Field(
+        sa_column=Column(DateTime(timezone=True), nullable=False)
+    )
     student: Users = Relationship(back_populates="submissions")
     assignment: "Assignments" = Relationship(back_populates="submissions")
     grade: "Grades" = Relationship(
         back_populates="submission", sa_relationship_kwargs={"passive_deletes": True}
-    )
-    name: str
-    submission: str
-    submitted_at: datetime = Field(
-        sa_column=Column(DateTime(timezone=True), nullable=False)
     )
 
 

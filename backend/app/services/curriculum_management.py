@@ -17,7 +17,7 @@ class CurriculumService:
 
     async def create_curriculum(self, form_data: CurriculumCreate):
         new_curriculum = Curriculum(
-            cohort_id=UUID(form_data.cohort_id),
+            cohort_id=form_data.cohort_id,
             title=form_data.title,
             description=form_data.description,
             completion_status=CompletionStatus.pending,
@@ -26,6 +26,32 @@ class CurriculumService:
 
         self.db.add(new_curriculum)
         await self.db.commit()
+
+    async def read_curriculum(self, cohort_id: str):
+        curriculum = await self.db.exec(
+            select(Curriculum).where(Curriculum.cohort_id == UUID(cohort_id))
+        )
+
+        curriculum = curriculum.all()
+
+        if not curriculum:
+            raise HTTPException(
+                status_code=HTTP_404_NOT_FOUND,
+                detail="Curriculum not found for this cohort",
+            )
+
+        result = map(
+            lambda c: {
+                "id": c.id,
+                "cohortId": c.cohort_id,
+                "title": c.title,
+                "description": c.description,
+                "completionStatus": c.completion_status,
+                "createdAt": c.created_at,
+            },
+            curriculum,
+        )
+        return list(result)
 
     async def read_curriculum_info(self, curriculum_id: str):
         curriculum = await self.db.exec(
