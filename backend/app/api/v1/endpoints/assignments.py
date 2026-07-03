@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from fastapi import APIRouter, HTTPException, Request
 from starlette.status import HTTP_403_FORBIDDEN
 
@@ -34,10 +36,10 @@ async def create_assignment(
     }
 
 
-@assignment_router.get("/read/{cohort_id}")
+@assignment_router.get("/read")
 @limiter.limit("5/minute")
 async def read_assignment(
-    request: Request, db: session_deps, user_jwt: current_user, cohort_id: str
+    request: Request, db: session_deps, user_jwt: current_user, cohort_id: UUID
 ):
     assignment_service = AssignmentService(db)
 
@@ -52,12 +54,12 @@ async def read_assignment(
 @assignment_router.get("/read/{assignment_id}")
 @limiter.limit("5/minute")
 async def read_assignment_info(
-    request: Request, db: session_deps, user_jwt: current_user, assignment_id: str
+    request: Request, db: session_deps, user_jwt: current_user, assignment_id: UUID
 ):
     assignment_service = AssignmentService(db)
 
     data = await assignment_service.read_assignment_info(
-        assignment_id, user_jwt.role, user_jwt.sub
+        assignment_id, user_jwt.role, UUID(user_jwt.sub)
     )
 
     return {
@@ -69,7 +71,7 @@ async def read_assignment_info(
 @assignment_router.delete("/delete/{assignment_id}")
 @limiter.limit("5/minute")
 async def delete_assignment(
-    request: Request, db: session_deps, user_jwt: current_user, assignment_id: str
+    request: Request, db: session_deps, user_jwt: current_user, assignment_id: UUID
 ):
     assignment_service = AssignmentService(db)
     await assignment_service.delete_assignment(assignment_id)

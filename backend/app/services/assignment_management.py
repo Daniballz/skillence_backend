@@ -7,7 +7,7 @@ from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 from starlette.status import HTTP_404_NOT_FOUND
 
-from app.models.models import Assignments, Submissions, UserRole
+from app.models.models import Assignments, Curriculum, Submissions, UserRole
 from app.schema.schema import AssignmentCreate
 
 
@@ -16,11 +16,15 @@ class AssignmentService:
         self.db = db
 
     async def create_assignment(self, form_data: AssignmentCreate):
+        cohort_id = await self.db.exec(
+            select(Curriculum.cohort_id).where(Curriculum.id == form_data.curriculum_id)
+        )
+
         new_assignment = Assignments(
             title=form_data.title,
             description=form_data.description,
             curriculum_id=form_data.curriculum_id,
-            cohort_id=form_data.cohort_id,
+            cohort_id=cohort_id.one(),
             deadline=form_data.deadline,
             created_at=datetime.now(timezone.utc),
         )
@@ -28,10 +32,11 @@ class AssignmentService:
         self.db.add(new_assignment)
         await self.db.commit()
 
-    async def read_assignment(self, cohort_id: str):
+    async def read_assignment(self, cohort_id: UUID):
         assignments = await self.db.exec(
-            select(Assignments).where(Assignments.cohort_id == UUID(cohort_id))
+            select(Assignments).where(Assignments.cohort_id == cohort_id)
         )
+
         assignments = assignments.all()
 
         if not assignments:
@@ -55,11 +60,11 @@ class AssignmentService:
         return list(result)
 
     async def read_assignment_info(
-        self, assignment_id: str, user_role: UserRole, user_id: str
+        self, assignment_id: UUID, user_role: UserRole, user_id: UUID
     ):
         assignment = await self.db.exec(
             select(Assignments)
-            .where(Assignments.id == UUID(assignment_id))
+            .where(Assignments.id == assignment_id)
             .options(selectinload(getattr(Assignments, "submissions")))
             .options(selectinload(getattr(Assignments, "solution")))
         )
@@ -101,7 +106,7 @@ class AssignmentService:
         elif user_role == UserRole.student:
 
             def student_data(s: Submissions):
-                if s.student_id == UUID(user_id):
+                if s.student_id == user_id:
                     return {
                         "id": s.id,
                         "title": s.title,
@@ -132,7 +137,7 @@ class AssignmentService:
 
     async def delete_assignment(
         self,
-        assignment_id: str,
+        assignment_id: UUID,
     ):
         assignment = await self.db.exec(
             select(Assignments).where(Assignments.id == assignment_id)

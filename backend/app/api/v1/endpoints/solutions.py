@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from fastapi import APIRouter, HTTPException, Request
 from starlette.status import HTTP_403_FORBIDDEN
 
@@ -34,7 +36,7 @@ async def create_solution(
 @solution_router.delete("/delete/{solution_id}")
 @limiter.limit("5/minute")
 async def delete_solution(
-    request: Request, solution_id: str, user_jwt: current_user, db: session_deps
+    request: Request, solution_id: UUID, user_jwt: current_user, db: session_deps
 ):
     if user_jwt.role != UserRole.tutor:
         raise HTTPException(

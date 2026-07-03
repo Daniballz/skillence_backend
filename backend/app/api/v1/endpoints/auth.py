@@ -181,7 +181,7 @@ async def refresh(
     return {
         "success": True,
         "message": "Token refreshed",
-        "access_token": new_access_token,
+        "accessToken": new_access_token,
     }
 
 

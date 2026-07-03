@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from fastapi import APIRouter, HTTPException, Request
 from starlette.status import HTTP_400_BAD_REQUEST, HTTP_403_FORBIDDEN
 
@@ -36,26 +38,11 @@ async def create_curriculum(
     }
 
 
-@curriculum_router.get("/read/{cohort_id}")
-@limiter.limit("10/minute")
-async def read_curriculum(
-    request: Request,
-    cohort_id: str,
-    db: session_deps,
-    user_jwt: current_user,
-):
-    curriculum_service = CurriculumService(db)
-
-    data = await curriculum_service.read_curriculum(cohort_id)
-
-    return {"success": True, "curriculum": data}
-
-
 @curriculum_router.get("/read/{curriculum_id}")
 @limiter.limit("10/minute")
 async def read_curriculum_info(
     request: Request,
-    curriculum_id: str,
+    curriculum_id: UUID,
     db: session_deps,
     user_jwt: current_user,
 ):
@@ -70,7 +57,7 @@ async def read_curriculum_info(
 @limiter.limit("5/minute")
 async def patch_curriculum(
     request: Request,
-    curriculum_id: str,
+    curriculum_id: UUID,
     db: session_deps,
     user_jwt: current_user,
     form_data: CurriculumUpdate,
@@ -95,7 +82,7 @@ async def patch_curriculum(
 @curriculum_router.delete("/delete/{curriculum_id}")
 @limiter.limit("20/minute")
 async def delete_curriculum(
-    request: Request, db: session_deps, user_jwt: current_user, curriculum_id: str
+    request: Request, db: session_deps, user_jwt: current_user, curriculum_id: UUID
 ):
     if user_jwt.role != UserRole.tutor:
         raise HTTPException(

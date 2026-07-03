@@ -27,12 +27,12 @@ class CohortService:
     def __init__(self, db: AsyncSession) -> None:
         self.db = db
 
-    async def create_cohort(self, form_data: CohortCreate, user_id: str):
+    async def create_cohort(self, form_data: CohortCreate, user_id: UUID):
         try:
             cohort = Cohorts(
                 name=form_data.name,
                 description=form_data.description,
-                tutor_id=UUID(user_id),
+                tutor_id=user_id,
             )
             self.db.add(cohort)
             await self.db.commit()
@@ -57,7 +57,7 @@ class CohortService:
                     detail="Failed to create cohort",
                 )
 
-    async def enroll_cohort(self, cohort: SupportedCohorts, user_id: str):
+    async def enroll_cohort(self, cohort: SupportedCohorts, user_id: UUID):
         cohort_id = await self.db.exec(select(Cohorts.id).where(Cohorts.name == cohort))
         cohort_id = cohort_id.first()
 
@@ -70,7 +70,7 @@ class CohortService:
         # write cohort enrollment model
         cohort_enrollment = CohortEnrollment(
             cohort_id=cohort_id,
-            student_id=UUID(user_id),
+            student_id=user_id,
             enrolled_at=datetime.now(timezone.utc),
         )
 
@@ -123,7 +123,7 @@ class CohortService:
                 )
             )
 
-    async def read_cohort_info(self, user_id: str, cohort_id: str, user_role: UserRole):
+    async def read_cohort_info(self, cohort_id: UUID, user_role: UserRole):
         cohort = await self.db.exec(
             select(Cohorts)
             .where(Cohorts.id == cohort_id)
@@ -181,7 +181,7 @@ class CohortService:
                 "tutor": cohort.tutor.email,
             }
 
-    async def patch_cohort(self, cohort_id: str, form_data: CohortUpdate):
+    async def patch_cohort(self, cohort_id: UUID, form_data: CohortUpdate):
         cohort = await self.db.exec(select(Cohorts).where(Cohorts.id == cohort_id))
         cohort = cohort.first()
 
@@ -202,7 +202,7 @@ class CohortService:
                 detail="Cohort already exist. Pick another",
             )
 
-    async def delete_cohort(self, cohort_id: str):
+    async def delete_cohort(self, cohort_id: UUID):
         cohort = await self.db.exec(select(Cohorts).where(Cohorts.id == cohort_id))
         cohort = cohort.first()
 

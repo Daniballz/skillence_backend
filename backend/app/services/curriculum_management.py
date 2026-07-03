@@ -27,36 +27,10 @@ class CurriculumService:
         self.db.add(new_curriculum)
         await self.db.commit()
 
-    async def read_curriculum(self, cohort_id: str):
-        curriculum = await self.db.exec(
-            select(Curriculum).where(Curriculum.cohort_id == UUID(cohort_id))
-        )
-
-        curriculum = curriculum.all()
-
-        if not curriculum:
-            raise HTTPException(
-                status_code=HTTP_404_NOT_FOUND,
-                detail="Curriculum not found for this cohort",
-            )
-
-        result = map(
-            lambda c: {
-                "id": c.id,
-                "cohortId": c.cohort_id,
-                "title": c.title,
-                "description": c.description,
-                "completionStatus": c.completion_status,
-                "createdAt": c.created_at,
-            },
-            curriculum,
-        )
-        return list(result)
-
-    async def read_curriculum_info(self, curriculum_id: str):
+    async def read_curriculum_info(self, curriculum_id: UUID):
         curriculum = await self.db.exec(
             select(Curriculum)
-            .where(Curriculum.id == UUID(curriculum_id))
+            .where(Curriculum.id == curriculum_id)
             .options(selectinload(getattr(Curriculum, "assignments")))
         )
 
@@ -77,7 +51,7 @@ class CurriculumService:
         }
         return result
 
-    async def patch_curriculum(self, curriculum_id: str, form_data: CurriculumUpdate):
+    async def patch_curriculum(self, curriculum_id: UUID, form_data: CurriculumUpdate):
         curriculum = await self.db.exec(
             select(Curriculum).where(Curriculum.id == curriculum_id)
         )
@@ -94,7 +68,7 @@ class CurriculumService:
         self.db.add(curriculum)
         await self.db.commit()
 
-    async def delete_curriculum(self, curriculum_id: str):
+    async def delete_curriculum(self, curriculum_id: UUID):
         curriculum = await self.db.exec(
             select(Curriculum).where(Curriculum.id == curriculum_id)
         )

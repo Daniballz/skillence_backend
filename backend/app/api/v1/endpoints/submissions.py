@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from fastapi import APIRouter, HTTPException, Request
 from starlette.status import HTTP_403_FORBIDDEN
 
@@ -50,7 +52,7 @@ async def read_submissions(request: Request, user_jwt: current_user, db: session
 @submission_router.get("/read/{submission_id}")
 @limiter.limit("5/minute")
 async def read_submission(
-    request: Request, user_jwt: current_user, db: session_deps, submission_id: str
+    request: Request, user_jwt: current_user, db: session_deps, submission_id: UUID
 ):
     submission_service = SubmissionService(db)
 
@@ -62,7 +64,7 @@ async def read_submission(
 @submission_router.delete("/delete/{submission_id}")
 @limiter.limit("5/minute")
 async def delete_submission(
-    request: Request, db: session_deps, user_jwt: current_user, submission_id: str
+    request: Request, db: session_deps, user_jwt: current_user, submission_id: UUID
 ):
 
     if user_jwt.role != UserRole.student:

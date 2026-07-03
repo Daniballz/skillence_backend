@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from fastapi import APIRouter, HTTPException, Request
 from starlette.status import HTTP_403_FORBIDDEN
 
@@ -31,7 +33,7 @@ async def create_grade(
 @grade_router.delete("/delete/{grade_id}")
 @limiter.limit("5/minute")
 async def delete_grade(
-    request: Request, grade_id: str, user_jwt: current_user, db: session_deps
+    request: Request, grade_id: UUID, user_jwt: current_user, db: session_deps
 ):
     if user_jwt.role != UserRole.tutor:
         raise HTTPException(

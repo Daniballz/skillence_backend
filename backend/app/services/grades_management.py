@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from fastapi import HTTPException
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
@@ -22,7 +24,7 @@ class GradesService:
         self.db.add(new_grade)
         await self.db.commit()
 
-    async def delete_grade(self, grade_id):
+    async def delete_grade(self, grade_id: UUID):
         grade = await self.db.exec(select(Grades).where(Grades.id == grade_id))
 
         grade = grade.first()

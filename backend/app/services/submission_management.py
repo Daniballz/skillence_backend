@@ -15,10 +15,10 @@ class SubmissionService:
     def __init__(self, db: AsyncSession) -> None:
         self.db = db
 
-    async def create_submission(self, form_data: SubmissionCreate, user_id: str):
+    async def create_submission(self, form_data: SubmissionCreate, user_id: UUID):
         new_submission = Submissions(
             assignment_id=form_data.assignment_id,
-            student_id=UUID(user_id),
+            student_id=user_id,
             title=form_data.title,
             submission=form_data.submission,
             submitted_at=datetime.now(timezone.utc),
@@ -27,9 +27,9 @@ class SubmissionService:
         self.db.add(new_submission)
         await self.db.commit()
 
-    async def read_submissions(self, user_id: str):
+    async def read_submissions(self, user_id: UUID):
         submissions = await self.db.exec(
-            select(Submissions).where(Submissions.student_id == UUID(user_id))
+            select(Submissions).where(Submissions.student_id == user_id)
         )
         submissions = submissions.all()
 
@@ -50,10 +50,10 @@ class SubmissionService:
         )
         return list(result)
 
-    async def read_submission_info(self, submission_id: str):
+    async def read_submission_info(self, submission_id: UUID):
         submission = await self.db.exec(
             select(Submissions)
-            .where(Submissions.id == UUID(submission_id))
+            .where(Submissions.id == submission_id)
             .options(selectinload(getattr(Submissions, "grades")))
         )
         submission = submission.first()
@@ -85,7 +85,7 @@ class SubmissionService:
 
     async def delete_submission(
         self,
-        submission_id: str,
+        submission_id: UUID,
     ):
         submission = await self.db.exec(
             select(Submissions).where(Submissions.id == submission_id)
