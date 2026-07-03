@@ -70,3 +70,9 @@ class GradeCreate(BaseModel):
     status: GradesStatus
     score: int = Field(le=10, ge=0)
     feedback: str | None
+
+
+# Solutions
+class SolutionCreate(BaseModel):
+    assignment_id: UUID
+    content: str
