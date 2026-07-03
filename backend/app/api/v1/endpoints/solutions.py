@@ -4,8 +4,7 @@ from starlette.status import HTTP_403_FORBIDDEN
 from app.api.v1.dependencies import current_user, session_deps
 from app.core.rate_limit import limiter
 from app.models.models import UserRole
-from app.schema.schema import GradeCreate, SolutionCreate
-from app.services.grades_management import GradesService
+from app.schema.schema import SolutionCreate
 from app.services.solution_managment import SolutionService
 
 solution_router = APIRouter(prefix="/solution", tags=["Solutions"])

@@ -7,8 +7,8 @@ from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 from starlette.status import HTTP_404_NOT_FOUND
 
-from app.models.models import Assignments, Submissions, UserRole
-from app.schema.schema import AssignmentCreate, SubmissionCreate
+from app.models.models import Submissions
+from app.schema.schema import SubmissionCreate
 
 
 class SubmissionService:

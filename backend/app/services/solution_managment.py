@@ -3,8 +3,8 @@ from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 from starlette.status import HTTP_404_NOT_FOUND
 
-from app.models.models import Grades, Solutions
-from app.schema.schema import GradeCreate, SolutionCreate
+from app.models.models import Solutions
+from app.schema.schema import SolutionCreate
 
 
 class SolutionService:

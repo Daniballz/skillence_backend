@@ -46,14 +46,14 @@ async def read_curriculum(
 ):
     curriculum_service = CurriculumService(db)
 
-    data = await curriculum_service.read_curriculum_info(cohort_id)
+    data = await curriculum_service.read_curriculum(cohort_id)
 
     return {"success": True, "curriculum": data}
 
 
 @curriculum_router.get("/read/{curriculum_id}")
 @limiter.limit("10/minute")
-async def read_curriculum(
+async def read_curriculum_info(
     request: Request,
     curriculum_id: str,
     db: session_deps,
