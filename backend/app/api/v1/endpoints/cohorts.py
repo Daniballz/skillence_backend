@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy.exc import IntegrityError
 from starlette.status import (
@@ -31,7 +33,7 @@ async def create_cohort(
 
     cohort_service = CohortService(db)
 
-    if await cohort_service.create_cohort(form_data, user_jwt.sub):
+    if await cohort_service.create_cohort(form_data, UUID(user_jwt.sub)):
         return {"success": True, "message": "Cohort created successfully"}
 
 
@@ -50,7 +52,7 @@ async def enroll_cohort(
     cohort_service = CohortService(db)
 
     try:
-        await cohort_service.enroll_cohort(cohort, user_jwt.sub)
+        await cohort_service.enroll_cohort(cohort, UUID(user_jwt.sub))
         return {"success": True, "message": "Successfully enrolled into this cohort"}
     except IntegrityError:
         raise HTTPException(
@@ -80,11 +82,11 @@ async def read_cohort(
 @cohort_router.get("/read/{cohort_id}")
 @limiter.limit("20/minute")
 async def read_cohort_info(
-    request: Request, db: session_deps, user_jwt: current_user, cohort_id: str
+    request: Request, db: session_deps, user_jwt: current_user, cohort_id: UUID
 ):
     cohort_service = CohortService(db)
 
-    data = await cohort_service.read_cohort_info(user_jwt.sub, cohort_id, user_jwt.role)
+    data = await cohort_service.read_cohort_info(cohort_id, user_jwt.role)
 
     return {"success": True, "cohortInfo": data}
 
@@ -96,7 +98,7 @@ async def patch_cohort(
     db: session_deps,
     user_jwt: current_user,
     form_data: CohortUpdate,
-    cohort_id: str,
+    cohort_id: UUID,
 ):
     if not form_data.name and not form_data.description:
         raise HTTPException(
@@ -119,7 +121,7 @@ async def patch_cohort(
 @cohort_router.delete("/delete/{cohort_id}")
 @limiter.limit("20/minute")
 async def delete_cohort(
-    request: Request, db: session_deps, user_jwt: current_user, cohort_id: str
+    request: Request, db: session_deps, user_jwt: current_user, cohort_id: UUID
 ):
     if user_jwt.role != UserRole.tutor:
         raise HTTPException(

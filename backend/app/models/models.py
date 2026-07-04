@@ -46,8 +46,16 @@ class RefreshTokens(SQLModel, table=True):
 
 
 class CohortEnrollment(SQLModel, table=True):
-    cohort_id: UUID = Field(foreign_key="cohorts.id", primary_key=True)
-    student_id: UUID = Field(foreign_key="users.id", primary_key=True)
+    cohort_id: UUID = Field(
+        foreign_key="cohorts.id",
+        primary_key=True,
+        ondelete="CASCADE",
+    )
+    student_id: UUID = Field(
+        foreign_key="users.id",
+        primary_key=True,
+        ondelete="CASCADE",
+    )
     enrolled_at: datetime = Field(
         sa_column=Column(DateTime(timezone=True), nullable=False)
     )
@@ -70,32 +78,59 @@ class Assignments(SQLModel, table=True):
     id: UUID | None = Field(default_factory=uuid7, primary_key=True)
     title: str
     description: str
-    curriculum_id: UUID = Field(foreign_key="curriculum.id")
+    curriculum_id: UUID = Field(
+        foreign_key="curriculum.id",
+        ondelete="CASCADE",
+    )
+    cohort_id: UUID = Field(
+        foreign_key="cohorts.id",
+        ondelete="CASCADE",
+    )
+    created_at: datetime = Field(
+        sa_column=Column(DateTime(timezone=True), nullable=False),
+    )
     deadline: datetime = Field(
         sa_column=Column(DateTime(timezone=True), nullable=False),
     )
     curriculum: "Curriculum" = Relationship(back_populates="assignments")
-    submissions: list["Submissions"] = Relationship(back_populates="assignment")
-    solution: Optional["Solutions"] = Relationship(back_populates="assignment")
+    submissions: list["Submissions"] = Relationship(
+        back_populates="assignment", sa_relationship_kwargs={"passive_deletes": True}
+    )
+    solution: Optional["Solutions"] = Relationship(
+        back_populates="assignment", sa_relationship_kwargs={"passive_deletes": True}
+    )
 
 
 class Curriculum(SQLModel, table=True):
     id: UUID | None = Field(default_factory=uuid7, primary_key=True)
-    cohort_id: UUID = Field(foreign_key="cohorts.id")
+    cohort_id: UUID = Field(
+        foreign_key="cohorts.id",
+        ondelete="CASCADE",
+    )
     title: str
     description: str
     completion_status: CompletionStatus
-    assignments: list["Assignments"] = Relationship(back_populates="curriculum")
+    created_at: datetime = Field(
+        sa_column=Column(DateTime(timezone=True), nullable=False),
+    )
+    assignments: list["Assignments"] = Relationship(
+        back_populates="curriculum", sa_relationship_kwargs={"passive_deletes": True}
+    )
     cohort: "Cohorts" = Relationship(back_populates="curriculum")
-    order: int = Field(ge=0)
 
 
 class Cohorts(SQLModel, table=True):
     id: UUID | None = Field(default_factory=uuid7, primary_key=True)
     name: SupportedCohorts = Field(unique=True)
     description: str = Field(max_length=255)
-    tutor_id: UUID = Field(foreign_key="users.id", unique=True)
-    curriculum: list["Curriculum"] | None = Relationship(back_populates="cohort")
+    tutor_id: UUID = Field(
+        foreign_key="users.id",
+        unique=True,
+        ondelete="CASCADE",
+    )
+    curriculum: list["Curriculum"] | None = Relationship(
+        back_populates="cohort", sa_relationship_kwargs={"passive_deletes": True}
+    )
     tutor: Users = Relationship(back_populates="tutor_cohort")
     students: list["Users"] | None = Relationship(
         back_populates="student_cohorts", link_model=CohortEnrollment
@@ -104,27 +139,43 @@ class Cohorts(SQLModel, table=True):
 
 class Submissions(SQLModel, table=True):
     id: UUID | None = Field(default_factory=uuid7, primary_key=True)
-    assignment_id: UUID = Field(foreign_key="assignments.id")
-    student_id: UUID = Field(foreign_key="users.id")
-    student: Users = Relationship(back_populates="submissions")
-    assignment: "Assignments" = Relationship(back_populates="submissions")
-    name: str
+    assignment_id: UUID = Field(
+        foreign_key="assignments.id",
+        ondelete="CASCADE",
+    )
+    student_id: UUID = Field(
+        foreign_key="users.id",
+        ondelete="CASCADE",
+    )
+    title: str
     submission: str
     submitted_at: datetime = Field(
         sa_column=Column(DateTime(timezone=True), nullable=False)
+    )
+    student: Users = Relationship(back_populates="submissions")
+    assignment: "Assignments" = Relationship(back_populates="submissions")
+    grade: "Grades" = Relationship(
+        back_populates="submission", sa_relationship_kwargs={"passive_deletes": True}
     )
 
 
 class Grades(SQLModel, table=True):
     id: UUID | None = Field(default_factory=uuid7, primary_key=True)
-    submission_id: UUID = Field(foreign_key="submissions.id")
+    submission_id: UUID = Field(
+        foreign_key="submissions.id",
+        ondelete="CASCADE",
+    )
     status: GradesStatus
     score: int = Field(le=10, ge=0)
     feedback: str | None
+    submission: "Submissions" = Relationship(back_populates="grade")
 
 
 class Solutions(SQLModel, table=True):
     id: UUID | None = Field(default_factory=uuid7, primary_key=True)
-    assignment_id: UUID = Field(foreign_key="assignments.id")
+    assignment_id: UUID = Field(
+        foreign_key="assignments.id",
+        ondelete="CASCADE",
+    )
     content: str
     assignment: Assignments = Relationship(back_populates="solution")
